@@ -1,1 +1,0 @@
-# GPU plugin developers docs
