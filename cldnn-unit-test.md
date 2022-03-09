@@ -79,3 +79,5 @@ Note: Google Test filter = *fusings_gpu/conv_fp32_reorder_fsv16_to_bfyx.basic/0*
 
 
 ## How to create test cases
+
+## How to debug
