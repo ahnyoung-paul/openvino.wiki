@@ -1,1 +1,1 @@
-# clDNN unit test
+# GPU plugin developers docs
