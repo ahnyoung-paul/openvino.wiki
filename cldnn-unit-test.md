@@ -151,7 +151,7 @@ clDNN unit tests used 2 types gtest macros: **TEST** and **TEST_P**
 
 
 
-## How to compare outcomes
+## How to compare outcomes of each unit test
 
 - **test_cases, module_tests**
 
