@@ -151,4 +151,100 @@ clDNN unit tests used 2 types gtest macros: **TEST** and **TEST_P**
 
 
 
-## How to debug
+## How to compare outcomes
+
+- **test_cases, module_tests**
+
+  - Create test cases using TEST.
+
+  - Compare outcomes with expected data using Assertion.
+
+    ```c++
+    TEST(batch_to_space_fp16_gpu, i4321_bs1212_cb0010_ce0101) {
+        //  Input  :      4x3x2x1
+        //  Block shape : 1x2x1x2
+        //  Crops begin : 0x0x1x0
+        //  Crops end :   0x1x0x1
+        //  Output :      1x5x1x1
+        //  Input values in fp16
+    
+        auto& engine = get_test_engine();
+        tensor input_shape = tensor{batch(4), feature(3), spatial(1, 2)};
+        auto input = engine.allocate_memory({ data_types::f16, format::bfyx, input_shape });
+    
+        set_values(input, {
+            FLOAT16(0.0f), FLOAT16(1.0f), FLOAT16(2.0f), FLOAT16(3.0f),
+            FLOAT16(4.0f), FLOAT16(5.0f), FLOAT16(6.0f), FLOAT16(7.0f),
+            FLOAT16(8.0f), FLOAT16(9.0f), FLOAT16(10.0f), FLOAT16(11.0f),
+            FLOAT16(12.0f), FLOAT16(13.0f), FLOAT16(14.0f), FLOAT16(15.0f),
+            FLOAT16(16.0f), FLOAT16(17.0f), FLOAT16(18.0f), FLOAT16(19.0f),
+            FLOAT16(20.0f), FLOAT16(21.0f), FLOAT16(22.0f), FLOAT16(23.0f)
+        });
+    
+        topology topology;
+        topology.add(input_layout("Input", input->get_layout()));
+        topology.add(batch_to_space("batch_to_space", "Input", tensor(format::bfyx, {1,2,1,2}, 1),
+                                                               tensor(format::bfyx, {0,0,1,0}, 0),
+                                                               tensor(format::bfyx, {0,1,0,1}, 0),
+                                                               tensor(format::bfyx, {1,5,1,1}, 1)));
+        network network(engine, topology);
+    
+        network.set_input_data("Input", input);
+    
+        auto outputs = network.execute();
+    
+        auto output = outputs.at("batch_to_space").get_memory();
+        cldnn::mem_lock<uint16_t> output_ptr(output, get_test_stream());
+    
+        std::vector<float> expected_results = {
+            1.f, 13.f, 3.f, 15.f, 5.f
+        };
+    
+        ASSERT_EQ(output_ptr.size(), expected_results.size());
+    
+        for (size_t i = 0; i < expected_results.size(); ++i) {
+            EXPECT_EQ(expected_results[i], float16_to_float32(output_ptr[i]));
+        }
+    }
+    ```
+
+    
+
+- **fusions**
+
+  - Create test cases using TEST_P.
+
+  - All TestFixtureName of fusing test case inheritances BaseFusingTest which has execute() method as follow:
+
+    ```c++
+    class BatchToSpaceFusingsTest : public ::BaseFusingTest<batch_to_space_test_params> {
+    public:
+        void execute(batch_to_space_test_params& p) {
+            auto input_prim = get_mem(get_input_layout(p));
+    
+            network network_not_fused(this->engine, this->topology_non_fused, bo_not_fused);
+            network network_fused(this->engine, this->topology_fused, bo_fused);
+    
+            network_fused.set_input_data("input", input_prim);
+            network_not_fused.set_input_data("input", input_prim);
+    
+            compare(network_not_fused, network_fused, p);
+        }
+    
+        layout get_input_layout(batch_to_space_test_params& p) {
+            return layout{ p.input_type, p.input_format, p.input_size };
+        }
+    
+        layout get_per_channel_layout(batch_to_space_test_params& p) {
+            return layout{ p.default_type, p.default_format, tensor{ 1, p.output_size.feature[0], 1, 1 } };
+        }
+    };
+    ```
+
+    
+
+    - In execute(), test-case creates 2 networks(the one is fused network and the other is not fused network) and then call compare() methods.
+
+    - compare() executes each networks and compare output primitives between fused and not fused networks.
+
+      
