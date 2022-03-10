@@ -19,15 +19,13 @@ openvino/src/plugins/intel_gpu/tests	- root of cldnn unit test
   - fusing related unit-tests. all primitives related fusing should have fusing unit tests.
   - fusion_test_common.cpp is base code to define BaseFusingTest
 - module_tests 
-  - program build test
-  - format and layout test
+  - Unit tests for plugin level functionality such as program, format and layout
 - test_cases
-  - unit tests for each primitives such as convolution
-  - cache test
-  - border test
+  - Unit tests for each primitives such as convolution
+  - Unit tests to check functionality of specific functions such as cache and border
 - test_utils
   - Base functions of unit test such as get_test_engine() which returns cldnn::engine
-  - utility function such as Float16 random_gen and uniform_quantized_real_distribution
+  - Utility functions such as Float16, random_gen and uniform_quantized_real_distribution
 
 
 
