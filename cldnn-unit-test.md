@@ -149,6 +149,7 @@ clDNN unit tests used 2 types gtest macros: **TEST** and **TEST_P**
     INSTANTIATE_TEST_SUITE_P(InstantiationName,TestSuiteName,param_generator)
     ```
 
+You can find more detail from https://google.github.io/googletest/reference/testing.html
 
 
 ## How to compare outcomes of each unit test
