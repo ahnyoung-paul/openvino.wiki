@@ -88,7 +88,7 @@ Note: Google Test filter = *fusings_gpu/conv_fp32_reorder_fsv16_to_bfyx.basic/0*
 
 clDNN unit tests is based on GoogleTest (aka gtest)
 
-We have used 2 types of gtest macros(**TEST** and **TEST_P**) in the clDNN unit tests
+This test is used 2 types of test macros(**TEST** and **TEST_P**) from gtest
 
 - **TEST**
 
