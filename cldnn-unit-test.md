@@ -5,7 +5,8 @@
 ## Structure of unit test
 
 clDNN unit test is a set of unit tests each of which is for testing the functional behavior of GPU plugin's primitive. 
-There are s4 categories of unit tests as below.
+
+There are 4 sub categories of unit tests as below.
 
 ```bash
 openvino/src/plugins/intel_gpu/tests	- root of cldnn unit test
