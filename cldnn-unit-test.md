@@ -21,8 +21,9 @@ openvino/src/plugins/intel_gpu/tests	- root of cldnn unit test
   - Unit tests related the fusions of each primitive. <!--[Taylor] Tests to check whether the fusion is done as expected.  -->
   - fusion_test_common.cpp has base class to define BaseFusingTest which compares the result between fused and not fused networks.
             <!--[Taylor] Please describe some details for the infra itself. For example, 
-                * fusion_test_common.cpp: The base class for fusing test, i.e., BaseFusingTest [link to the code], is described here. It tests whether the fusing is successful or not by comparing the execution results of the two networks created from the target topology to check. Here it checks not only the output values but also the # of total primitives too. Note that the # of total primitives are to be specified by the creator of the test, according to the expected fusing results. For example...  -->
-                * [primtive_name]_fusion_tests.cpp: The test instance for each primitive [primitive_name]. The detail of how to add each instance is described below. [section link]
+             * fusion_test_common.cpp: The base class for fusing test, i.e., BaseFusingTest [link to the code], is described here. It tests whether the fusing is successful or not by comparing the execution results of the two networks created from the target topology to check. Here it checks not only the output values but also the # of total primitives too. Note that the # of total primitives are to be specified by the creator of the test, according to the expected fusing results. For example...   
+             * [primtive_name]_fusion_tests.cpp: The test instance for each primitive [primitive_name]. The detail of how to add each instance is described below. [section link] -->
+
 - module_tests 
   - Unit tests for high level interface of Intel GPU plugin such as cldnn::program, format and layout
     
