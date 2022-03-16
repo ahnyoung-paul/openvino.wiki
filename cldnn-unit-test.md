@@ -4,7 +4,7 @@
 
 ## Structure of unit test
 
-clDNN unit test is a set of unit tests each of which is for testing the functional behavior of GPU plugin's primitive. 
+clDNN unit test is a set of unit tests each of which is for testing the functional behavior of GPU plugin's primitive and interface. 
 
 There are 4 sub categories of unit tests as below.
 
@@ -86,7 +86,9 @@ Note: Google Test filter = *fusings_gpu/conv_fp32_reorder_fsv16_to_bfyx.basic/0*
 
 ### gtest macros used in clDNN unit test
 
-clDNN unit tests used 2 types gtest macros: **TEST** and **TEST_P**
+clDNN unit tests is based on GoogleTest (aka gtest)
+
+We have used 2 types of gtest macros(**TEST** and **TEST_P**) in the clDNN unit tests
 
 - **TEST**
 
