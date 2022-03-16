@@ -1,12 +1,12 @@
-# clDNN unit test
+# clDNN unit tests
 
 
 
 ## Structure of unit test
 
-clDNN unit test is the intel gpu plugin level unit test based google gtest.
+clDNN unit tests is Intel GPU plugin level unit test with google test (aka gtest).
 
-This is the structure of cldnn unit tests.
+This is the structure of clDNN unit tests.
 
 ```bash
 openvino/src/plugins/intel_gpu/tests	- root of cldnn unit test
@@ -17,15 +17,15 @@ openvino/src/plugins/intel_gpu/tests	- root of cldnn unit test
 ```
 
 - fusions
-  - fusing related unit-tests. all primitives related fusing should have fusing unit tests.
-  - fusion_test_common.cpp is base code to define BaseFusingTest
+  - Unit tests related the fusions of each primitive.
+  - fusion_test_common.cpp has base class to define BaseFusingTest which compares the result between fused and not fused networks.
 - module_tests 
-  - Unit tests for plugin level functionality such as cldnn::program, format and layout
+  - Unit tests for high level interface of Intel GPU plugin such as cldnn::program, format and layout
 - test_cases
-  - Unit tests for each primitives such as convolution
-  - Unit tests to check functionality of specific functions such as cache and border
+  - Unit tests for all primitives such as convolution and  activation
+  - Unit tests for specific functions such as cache, border and memory performance
 - test_utils
-  - Base functions of unit test such as get_test_engine() which returns cldnn::engine
+  - Defined base functions of unit test such as get_test_engine() which returns cldnn::engine
   - Utility functions such as Float16, random_gen and uniform_quantized_real_distribution
 
 
@@ -49,15 +49,17 @@ openvino/src/plugins/intel_gpu/tests	- root of cldnn unit test
 
 
 
-## How to run
+## How to run unit test
 
-You can run clDNN_unit_tests64 in bin folder. if you want to run specific unit test, you can use gtest_filter option as follows:
+You can run clDNN_unit_tests64 in bin directory which is the output of openvino build.
+
+If you want to run specific unit test, you can use gtest_filter option as follows:
 
 ```
 ./clDNN_unit_tests64 --gtest_filter='*filter_name*'
 ```
 
-then, you can get the result like this
+Then, you can get the result like this
 
 ```bash
 openvino/bin/intel64/Release$ export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$PWD
@@ -77,7 +79,7 @@ Note: Google Test filter = *fusings_gpu/conv_fp32_reorder_fsv16_to_bfyx.basic/0*
 
 
 
-## GTest macros used in clDNN unit test
+### gtest macros used in clDNN unit test
 
 clDNN unit tests used 2 types gtest macros: **TEST** and **TEST_P**
 
@@ -152,7 +154,8 @@ clDNN unit tests used 2 types gtest macros: **TEST** and **TEST_P**
 You can find more detail from https://google.github.io/googletest/reference/testing.html
 
 
-## How to compare outcomes of each unit test
+
+### How to compare outcomes of each unit test
 
 - **test_cases, module_tests**
 
@@ -215,7 +218,7 @@ You can find more detail from https://google.github.io/googletest/reference/test
 
   - Create test cases using TEST_P.
 
-  - All TestFixtureName of fusing test case inheritances BaseFusingTest which has execute() method as follow:
+  - All TestFixtureName of fusing test case inheritances BaseFusingTest which has *execute* method as follow:
 
     ```c++
     class BatchToSpaceFusingsTest : public ::BaseFusingTest<batch_to_space_test_params> {
@@ -244,8 +247,8 @@ You can find more detail from https://google.github.io/googletest/reference/test
 
     
 
-    - In execute(), test-case creates 2 networks(the one is fused network and the other is not fused network) and then call compare() methods.
+    - In *execute* method, test-case creates 2 networks(the one is fused network and the other is not fused network) and then call *compare* methods.
 
-    - compare() executes each networks and compare output primitives between fused and not fused networks.
+    - *compare* method executes each networks and compare output primitives between fused and not fused networks.
 
       
