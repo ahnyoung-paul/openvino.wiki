@@ -1,1 +1,1 @@
-ada
+© Copyright 2018-2022, OpenVINO team
