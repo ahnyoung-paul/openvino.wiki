@@ -1,5 +1,8 @@
 # clDNN unit tests
 
+`[Mingyu] I think we need to start by answering "why clDNN unit tests are required on top of functional test? e.g. for kernel-specific testing, testing with fusion disabled...", "What is expected coverage of cldnn unit tests?"`
+
+`[Mingyu] Let's use the term intel_gpu instead of cldnn if we don't have to use the word "cldnn".`
 
 
 ## Structure of unit test
@@ -25,10 +28,17 @@ openvino/src/plugins/intel_gpu/tests	- root of cldnn unit test
 
 - module_tests 
   - Unit tests for high level interface of Intel GPU plugin such as cldnn::program, format and layout
-    
+
+`[Mingyu] Could you check with Russia team on the difference between module tests and test_cases? layout test is not high level interface test..`
+
 - test_cases
-  - Unit tests for all primitives such as convolution and  activation
+  - Unit tests for all primitives such as convolution and activation
   - Unit tests for specific functions such as cache, border and memory performance
+
+`[Mingyu] What do you mean by cache? is it clcache?`
+
+`[Mingyu] Why do you mean by border? is it a primitive? Then you don't need to mention it here.`
+
 - test_utils
   - Defined base functions of unit test such as get_test_engine() which returns cldnn::engine
   - Utility functions such as Float16, random_gen and uniform_quantized_real_distribution
@@ -169,6 +179,8 @@ You can find more detail from https://google.github.io/googletest/reference/test
   - Create test cases using TEST.
 
   - Compare outcomes with expected data using Assertion.
+
+`[Mingyu] Could you share BKM to prepare the test vector?`
 
     ```c++
     TEST(batch_to_space_fp16_gpu, i4321_bs1212_cb0010_ce0101) {
