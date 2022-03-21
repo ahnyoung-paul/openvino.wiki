@@ -62,6 +62,7 @@ openvino/src/plugins/intel_gpu/tests	- root of Intel GPU unit test
    make clDNN_unit_tests
    ```
 
+3. You can find clDNN_unit_tests64 in bin directory after build
 
 
 ## How to run unit test
@@ -94,9 +95,9 @@ Note: Google Test filter = *fusings_gpu/conv_fp32_reorder_fsv16_to_bfyx.basic/0*
 
 
 
-### gtest macros used in clDNN unit test
+### gtest macros used in Intel GPU unit test
 
-clDNN unit tests is based on GoogleTest (aka gtest)
+Intel GPU unit tests is based on GoogleTest (aka gtest)
 
 This test is used 2 types of test macros(**TEST** and **TEST_P**) from gtest
 
