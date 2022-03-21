@@ -1,4 +1,4 @@
-# clDNN unit tests
+# Intel GPU unit test
 
 `[Mingyu] I think we need to start by answering "why clDNN unit tests are required on top of functional test? e.g. for kernel-specific testing, testing with fusion disabled...", "What is expected coverage of cldnn unit tests?"`
 
@@ -7,12 +7,12 @@
 
 ## Structure of unit test
 
-clDNN unit test is a set of unit tests each of which is for testing the functional behavior of GPU plugin's primitive and interface. 
+Intel GPU unit test is a set of unit tests each of which is for testing the functional behavior of GPU plugin's primitive and interface. 
 
 There are 4 sub categories of unit tests as below.
 
 ```bash
-openvino/src/plugins/intel_gpu/tests	- root of cldnn unit test
+openvino/src/plugins/intel_gpu/tests	- root of Intel GPU unit test
 |── fusions
 |── module_tests 				
 |── test_cases
