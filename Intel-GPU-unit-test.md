@@ -7,7 +7,7 @@
 
 ## Structure of unit test
 
-Intel GPU unit test is a set of unit tests each of which is for testing the functional behavior of GPU plugin's primitive and interface. 
+Intel GPU unit test (a.k.a clDNN unit test) is a set of unit tests each of which is for testing the functional behavior of GPU plugin's primitive and interface. 
 
 There are 4 sub categories of unit tests as below.
 
