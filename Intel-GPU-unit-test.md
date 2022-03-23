@@ -33,11 +33,11 @@ openvino/src/plugins/intel_gpu/tests	- root of Intel GPU unit test
 
 - test_cases
   - Unit tests for all primitives such as convolution and activation
-  - Unit tests for specific functions such as cache, border and memory performance
+  - Unit tests for configurations to set cl_cache, cl_mem allocation and cl_commad_queue mode
 
-`[Mingyu] What do you mean by cache? is it clcache?`
+`[Mingyu] What do you mean by cache? is it clcache? => yes`
 
-`[Mingyu] Why do you mean by border? is it a primitive? Then you don't need to mention it here.`
+`[Done][Mingyu] Why do you mean by border? is it a primitive? Then you don't need to mention it here.`
 
 - test_utils
   - Defined base functions of unit test such as get_test_engine() which returns cldnn::engine
