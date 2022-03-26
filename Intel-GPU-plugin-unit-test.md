@@ -329,7 +329,7 @@ You can find more detail from https://google.github.io/googletest/reference/test
 
   - You can make the desired networks using create_topologies. 
 
-  ![image-20220326010242344](C:\Users\ahnyoung\AppData\Roaming\Typora\typora-user-images\image-20220326010242344.png)
+  ![image-20220326010242344](https://user-images.githubusercontent.com/30511605/160246105-36b01baf-1811-40ee-a497-778f23961649.png)
   - For example, if you design the networks like the one above, you can make the test code as follow
 
     ```c++
