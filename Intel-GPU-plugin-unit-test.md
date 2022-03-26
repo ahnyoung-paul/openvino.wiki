@@ -1,13 +1,11 @@
 # Intel GPU unit test
 
-`[Mingyu] I think we need to start by answering "why clDNN unit tests are required on top of functional test? e.g. for kernel-specific testing, testing with fusion disabled...", "What is expected coverage of cldnn unit tests?"`
-
-`[Done][Mingyu] Let's use the term intel_gpu instead of cldnn if we don't have to use the word "cldnn".`
+<!-- `[Mingyu] I think we need to start by answering "why clDNN unit tests are required on top of functional test? e.g. for kernel-specific testing, testing with fusion disabled...", "What is expected coverage of cldnn unit tests?"` `[Done][Mingyu] Let's use the term intel_gpu instead of cldnn if we don't have to use the word "cldnn".` --> 
 
 
 ## Structure of unit test
 
-Intel GPU unit test (a.k.a clDNN unit test) is a set of unit tests each of which is for testing the functional behavior of GPU plugin's primitive and interface. 
+Intel GPU unit test (a.k.a clDNN unit test) is a set of unit tests each of which is for testing all primitives, fusions and fundamental core types of GPU plugin. 
 
 There are 4 sub categories of unit tests as below.
 
@@ -20,28 +18,49 @@ openvino/src/plugins/intel_gpu/tests	- root of Intel GPU unit test
 ```
 
 - fusions
-  - Unit tests related the fusions of each primitive. <!--[Taylor] Tests to check whether the fusion is done as expected.  -->
-  - fusion_test_common.cpp has base class to define BaseFusingTest which compares the result between fused and not fused networks.
-            <!--[Taylor] Please describe some details for the infra itself. For example, 
-             * fusion_test_common.cpp: The base class for fusing test, i.e., BaseFusingTest [link to the code], is described here. It tests whether the fusing is successful or not by comparing the execution results of the two networks created from the target topology to check. Here it checks not only the output values but also the # of total primitives too. Note that the # of total primitives are to be specified by the creator of the test, according to the expected fusing results. For example...   
-             * [primtive_name]_fusion_tests.cpp: The test instance for each primitive [primitive_name]. The detail of how to add each instance is described below. [section link] -->
+  - Unit tests to check whether the fusion is done as expected . <!--[Taylor] Tests to check whether the fusion is done as expected.  -->
+  
+  - fusion_test_common.cpp
+    
+     - The base class for fusing test, i.e., BaseFusingTest , is implemented here. It tests whether the fusing is successful or not by comparing the execution results of the two networks, one is the fused network, the other is not fused network for same topology.
+       - BaseFusingTest has an important method called compare. the compare method has the following three tasks.
+            - Execute two networks (fused network and not fused network)
+            - Compare the actual  number of executed primitives with the expected number of executed primitives in test params.
+            - Compare the results between fused network and not fused network.
+     
+  - eltwise_fusing_test.cpp
+    
+       - Check whether or not eltwise is fused to other primitives as expected.
+       
+  - [primitive_name]_fusion_test.cpp
+  
+       - Check that nodes such as eltwise or activation are fusing to the [primitive_name] as expected.
+  
+  - The detail of how to add each instance is described below.
+  
+       ​    <!-- [Taylor] Please describe some details for the infra itself. For example, fusion_test_common.cpp: The base class for fusing test, i.e., BaseFusingTest [link to the code], is described here. It tests whether the fusing is successful or not by comparing the execution results of the two networks created from the target topology to check. Here it checks not only the output values but also the # of total primitives too. Note that the # of total primitives are to be specified by the creator of the test, according to the expected fusing results. For example...   
+        [primtive_name]_fusion_tests.cpp: The test instance for each primitive [primitive_name]. The detail of how to add each instance is described below. [section link] -->
+  
+- test_cases
+
+  - It is mainly checking that cldnn primitives and topology creation are working as designed.
+  - It also checks configurations for OpenCL functionalities such as cl_cache, cl_mem allocation and cl_command_queue modes
+
+<!-- `[Done][Mingyu] What do you mean by cache? is it clcache? => yes` -->
+
+<!-- `[Done][Mingyu] Why do you mean by border? is it a primitive? Then you don't need to mention it here.` -->
 
 - module_tests 
-  - Unit tests for high level interface of Intel GPU plugin such as cldnn::program, format and layout
-
-`[Mingyu] Could you check with Russia team on the difference between module tests and test_cases? layout test is not high level interface test..`
-
-- test_cases
-  - Unit tests for all primitives such as convolution and activation
-  - Unit tests for configurations to set cl_cache, cl_mem allocation and cl_commad_queue mode
-
-`[Mingyu] What do you mean by cache? is it clcache? => yes`
-
-`[Done][Mingyu] Why do you mean by border? is it a primitive? Then you don't need to mention it here.`
-
+  - Unit tests for fundamental core modules such as ocl_user_events, format, layout, and usm memory
+    - Check ocl_user_event is working as expected
+    - Check all format is converted to the string and trait
+    - Check various layouts are created as expected
+    - Check usm_host and  usm device memory buffer creation and read/write functionality
 - test_utils
   - Defined base functions of unit test such as get_test_engine() which returns cldnn::engine
   - Utility functions such as Float16, random_gen and uniform_quantized_real_distribution
+
+<!-- `[Mingyu] Could you check with Russia team on the difference between module tests and test_cases? layout test is not high level interface test..` -->
 
 
 
@@ -173,102 +192,218 @@ You can find more detail from https://google.github.io/googletest/reference/test
 
 
 
-### How to compare outcomes of each unit test
+<!-- `[Mingyu] Could you share BKM to prepare the test vector?` -->
 
-- **test_cases, module_tests**
+## How to make test case
 
-  - Create test cases using TEST.
+#### module_test and test_cases
 
-  - Compare outcomes with expected data using Assertion.
+- This test cases is based on TEST and check the test result by comparing the execution results with expected values after running network created from the target topology to check.
 
-`[Mingyu] Could you share BKM to prepare the test vector?`
+- *Input/filter/stride/output* data
 
-    ```c++
-    TEST(batch_to_space_fp16_gpu, i4321_bs1212_cb0010_ce0101) {
-        //  Input  :      4x3x2x1
-        //  Block shape : 1x2x1x2
-        //  Crops begin : 0x0x1x0
-        //  Crops end :   0x1x0x1
-        //  Output :      1x5x1x1
-        //  Input values in fp16
-    
-        auto& engine = get_test_engine();
-        tensor input_shape = tensor{batch(4), feature(3), spatial(1, 2)};
-        auto input = engine.allocate_memory({ data_types::f16, format::bfyx, input_shape });
-    
-        set_values(input, {
-            FLOAT16(0.0f), FLOAT16(1.0f), FLOAT16(2.0f), FLOAT16(3.0f),
-            FLOAT16(4.0f), FLOAT16(5.0f), FLOAT16(6.0f), FLOAT16(7.0f),
-            FLOAT16(8.0f), FLOAT16(9.0f), FLOAT16(10.0f), FLOAT16(11.0f),
-            FLOAT16(12.0f), FLOAT16(13.0f), FLOAT16(14.0f), FLOAT16(15.0f),
-            FLOAT16(16.0f), FLOAT16(17.0f), FLOAT16(18.0f), FLOAT16(19.0f),
-            FLOAT16(20.0f), FLOAT16(21.0f), FLOAT16(22.0f), FLOAT16(23.0f)
-        });
-    
-        topology topology;
-        topology.add(input_layout("Input", input->get_layout()));
-        topology.add(batch_to_space("batch_to_space", "Input", tensor(format::bfyx, {1,2,1,2}, 1),
-                                                               tensor(format::bfyx, {0,0,1,0}, 0),
-                                                               tensor(format::bfyx, {0,1,0,1}, 0),
-                                                               tensor(format::bfyx, {1,5,1,1}, 1)));
-        network network(engine, topology);
-    
-        network.set_input_data("Input", input);
-    
-        auto outputs = network.execute();
-    
-        auto output = outputs.at("batch_to_space").get_memory();
-        cldnn::mem_lock<uint16_t> output_ptr(output, get_test_stream());
-    
-        std::vector<float> expected_results = {
-            1.f, 13.f, 3.f, 15.f, 5.f
-        };
-    
-        ASSERT_EQ(output_ptr.size(), expected_results.size());
-    
-        for (size_t i = 0; i < expected_results.size(); ++i) {
-            EXPECT_EQ(expected_results[i], float16_to_float32(output_ptr[i]));
-        }
-    }
+  - Make simple input/Filter(Weight)/stride for the according to the purpose of the each test and get the expected layout from *input/filter/stride*. 
+
+  - layout order in *engine.allocation_memory* is not *bfyx* but *bfxy*. For example, if input is {1,1,4,5}, the layout should be followed
+
+    ```C++
+    auto input = engine.allocate_memory({ data_types::f32, format::bfyx, { 1, 1, 5, 4 } });
     ```
 
+  - Then, Fill the test values using *set_values* function and add it to topology.
+
+    ```C++
+    set_values(input, {
+        1.0f, 2.0f, 3.0f, 4.0f, 5.0f,
+        2.0f, 2.0f, 3.0f, 4.0f, 6.0f, 
+        3.0f, 3.0f, 3.0f, 5.0f, 1.0f, 
+        1.0f, 1.0f, 1.0f, 1.0f, 1.0f });
     
+    topology topology(
+        input_layout("input", input->get_layout()),
+        data("weights", weights),
+        convolution("conv", "input", { "weights" }, { 1, 1, 1, 2 })); // stride is { 1, 1, 1, 2 }
+    ```
 
-- **fusions**
+  - In the case of stride, add stride info to convolution as options like example
 
-  - Create test cases using TEST_P.
+- This is the sample unit test case for general test
 
-  - All TestFixtureName of fusing test case inheritances BaseFusingTest which has *execute* method as follow:
+  ```C++
+  template<typename T>
+  using VVF = std::vector<VF<T>>;        // feature map, defined in test_utils.h
+  
+  TEST(convolution_f32_fw_gpu, basic_convolution3D_no_bias) {
+      //  data is similar as in basic_convolution_no_bias
+      //  Filter : 2x3x1
+      //  Stride : 2x1x1
+      //  Input  : 4x5x1
+      //  Output : 2x3x1
+      
+      // Get cldnn::engine
+      auto& engine = get_test_engine();
+      
+      // Generate input, weights, and expected output
+      auto input = engine.allocate_memory({ data_types::f32, format::bfyx, { 1, 1, 5, 4 } });
+      auto weights = engine.allocate_memory({ data_types::f32, format::bfyx, { 1, 1, 3, 2 } });
+      set_values(input, {
+          1.0f, 2.0f, 3.0f, 4.0f, 5.0f,
+          2.0f, 2.0f, 3.0f, 4.0f, 6.0f, 
+          3.0f, 3.0f, 3.0f, 5.0f, 1.0f, 
+          1.0f, 1.0f, 1.0f, 1.0f, 1.0f });
+      set_values(weights, {
+          1.0f, 2.0f, 1.0f,
+          2.0f, 1.0f, 2.0f });
+      VVF<float> output_vec = {
+          { 20.0f, 27.0f, 38.0f },
+          { 17.0f, 19.0f, 19.0f } };
+      
+      // Create topology
+      topology topology(
+          input_layout("input", input->get_layout()),
+          data("weights", weights),
+          convolution("conv", "input", { "weights" }, { 1, 1, 1, 2 })); // Set stride {1, 1, 1, 2}
+      
+      // Create and execute network
+      network network(engine, topology);
+      network.set_input_data("input", input);
+      auto outputs = network.execute();
+      
+      // Check test result by comparing expected data
+      EXPECT_EQ(outputs.size(), size_t(1));
+      EXPECT_EQ(outputs.begin()->first, "conv");
+      auto output_memory = outputs.at("conv").get_memory();
+      auto output_layout = output_memory->get_layout();
+      cldnn::mem_lock<float> output_ptr(output_memory, get_test_stream());
+      EXPECT_EQ(output_layout.format, format::bfyx);
+      for (int y = 0; y < y_size; ++y) {
+          for (int x = 0; x < x_size; ++x) {
+              EXPECT_EQ(output_vec[y][x], output_ptr[y * x_size + x]);
+          }
+      }
+  }
+  ```
 
-    ```c++
-    class BatchToSpaceFusingsTest : public ::BaseFusingTest<batch_to_space_test_params> {
+#### fusions
+
+- It is implemented based on TEST_P because there are many cases where multiple layouts are tested in the same topology.
+
+- If the fusing test class is already existed, you can use it. otherwise, you should make new fusing test class which is inherited BaseFusingTest.
+  - The new fusing test class should create the following three methods.
+    - **execute**: Create fused / non fused networks and call *compare* method after setting input.
+    - **get_input_layout**: Construct input layout by test params.
+    - **get_per_channel_layout**: Create layout has only one channel. it is used for scale data.
+
+    ```C++
+    class ConvFusingTest : public BaseFusingTest<convolution_test_params> {
     public:
-        void execute(batch_to_space_test_params& p) {
+        void execute(convolution_test_params& p) {
             auto input_prim = get_mem(get_input_layout(p));
-    
             network network_not_fused(this->engine, this->topology_non_fused, bo_not_fused);
             network network_fused(this->engine, this->topology_fused, bo_fused);
-    
             network_fused.set_input_data("input", input_prim);
             network_not_fused.set_input_data("input", input_prim);
-    
             compare(network_not_fused, network_fused, p);
+            auto find_conv = [](primitive_info& p) -> bool {
+                if (p.original_id == "conv_prim")
+                    return true;
+                return false;
+            };
+            auto pi_fused = network_fused.get_primitives_info();
+            auto info_fused = std::find_if(pi_fused.begin(), pi_fused.end(), find_conv);
+            if (info_fused != pi_fused.end())
+                std::cout << "kernel: " << info_fused->kernel_id << std::endl;
         }
-    
-        layout get_input_layout(batch_to_space_test_params& p) {
-            return layout{ p.input_type, p.input_format, p.input_size };
+        layout get_input_layout(convolution_test_params& p) {
+            auto pad = p.pad;
+            std::vector<int> pad_ = { 0, 0, pad.spatial[0], pad.spatial[1] };
+            return layout{ p.data_type, p.input_format, p.in_shape, padding{ pad_ } };
         }
-    
-        layout get_per_channel_layout(batch_to_space_test_params& p) {
-            return layout{ p.default_type, p.default_format, tensor{ 1, p.output_size.feature[0], 1, 1 } };
+        layout get_per_channel_layout(convolution_test_params& p) {
+            return layout{ p.default_type, p.default_format, tensor{1, p.out_shape.feature[0], 1, 1} };
         }
     };
     ```
 
+- Create test case using TEST_P
+
+  - You can make the desired networks using create_topologies. 
+
+  ![image-20220326010242344](C:\Users\ahnyoung\AppData\Roaming\Typora\typora-user-images\image-20220326010242344.png)
+  - For example, if you design the networks like the one above, you can make the test code as follow
+
+    ```c++
+    class conv_fp32_multi_eltwise_4_clamp : public ConvFusingTest {};
+    TEST_P(conv_fp32_multi_eltwise_4_clamp, basic) {
+        if (engine.get_device_info().supports_immad) {
+            return;
+        }
+        auto p = GetParam();
+        create_topologies(
+            input_layout("input", get_input_layout(p)),
+            data("eltwise1_data", get_mem(get_output_layout(p))),
+            data("eltwise2_data", get_mem(get_output_layout(p))),
+            data("eltwise4_data", get_mem(get_output_layout(p))),
+            data("bias", get_mem(get_bias_layout(p))),
+            data("weights", get_mem(get_weights_layout(p))),
+            convolution("conv_prim", "input", { "weights" }, { "bias" }, p.groups, p.stride, p.pad, p.dilation),
+            eltwise("eltwise1_add", "conv_prim", "eltwise1_data", eltwise_mode::sum),
+            activation("activation", "eltwise1_add", activation_func::clamp, { 0.5f, 2.5f }),
+            eltwise("eltwise2_mul", "activation", "conv_prim", eltwise_mode::prod),
+            eltwise("eltwise3_div", "eltwise2_mul", "eltwise2_data", eltwise_mode::prod),
+            eltwise("eltwise4_add", "eltwise3_div", "eltwise4_data", eltwise_mode::sum),
+            reorder("reorder_bfyx", "eltwise4_add", p.default_format, data_types::f32)
+        );
+        implementation_desc conv_impl = { format::b_fs_yx_fsv16, "" };
+        bo_fused.set_option(build_option::force_implementations({ { "conv_prim", conv_impl } }));
+        tolerance = 1e-5f;
+        execute(p);
+    }
     
+    ```
 
-    - In *execute* method, test-case creates 2 networks(the one is fused network and the other is not fused network) and then call *compare* methods.
+  - If you want to change some node's layout format to specific format, you can change it using *build_option::force_implementations*.
 
-    - *compare* method executes each networks and compare output primitives between fused and not fused networks.
+    - In the same codes, *conv_prim* is set to *format::b_fs_yx_fsv16* by *build_option::force_implementations*
 
-      
+  - *tolerance* is used as to threshold to check whether or not output result are same between fused network and non fused network in *compare* function.
+
+    ```c++
+    ASSERT_NEAR(ref[i], output_ptr[i], tolerance) << "i = " << i;
+    ```
+  
+- After the test case is implemented, use INSTANTIATE_TEST_SUITE_P to set the test suite for each parameter case as follows. 
+
+  - Check all variables in convolution_test_params to make CASE_CONV_FP32_2. 
+    - In convolution_test_params, all tensor, format, and data_types are used in common in all convolution fusing tests. So you can define CASE_CONV_FP32_2 with all variables except expected_fused_primitives and expected_not_fused_primitives.
+
+```c++
+struct convolution_test_params {
+    tensor in_shape;
+    tensor out_shape;
+    tensor kernel;
+    tensor stride;
+    tensor pad;
+    tensor dilation;
+    uint32_t groups;
+    data_types data_type;
+    format input_format;
+    data_types weights_type;
+    format weights_format;
+    data_types default_type;
+    format default_format;
+    size_t expected_fused_primitives;
+    size_t expected_not_fused_primitives;
+};
+
+
+// in_shape; out_shape; kernel; stride; pad; dilation; groups; data_type; input_format; weights_type; weights_format; default_type; default_format;
+#define CASE_CONV_FP32_2 { 1, 16, 4, 5 }, { 1, 32, 2, 3 }, { 1, 1, 3, 3 }, tensor{ 1 }, tensor{ 0 }, tensor{ 1 }, 1, data_types::f32, format::b_fs_yx_fsv16, data_types::f32, format::os_is_yx_isv16_osv16, data_types::f32, format::bfyx
+
+
+INSTANTIATE_TEST_SUITE_P(fusings_gpu, conv_fp32_scale, ::testing::ValuesIn(std::vector<convolution_test_params>{
+    convolution_test_params{ CASE_CONV_FP32_2, 2, 3 }, // CASE_CONV_FP32_2, # of fused networks, # of non fused networks
+    convolution_test_params{ CASE_CONV_FP32_3, 2, 3 },
+}));
+```
+
