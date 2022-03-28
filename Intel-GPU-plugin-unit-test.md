@@ -1,8 +1,7 @@
 <!--
 [Mingyu]
 	• What is the difference between functional test and unit test?
-	• module test can use TEST_P.
-	• TEST and TEST_P are about "how to make test cases", not "how to run test cases"
+	• module test can use TEST_P. TEST and TEST_P are about "how to make test cases", not "how to run test cases"
 	• Could you add brief description(1~2 lines) on "what is fusion?"
 	• Isn't it necessary to mention checking optimized-graph after creating test?
 	• Could you describe how we can get the test input/output of the test?
