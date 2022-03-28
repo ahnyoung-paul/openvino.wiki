@@ -126,7 +126,7 @@ This test is used 2 types of test macros(**TEST** and **TEST_P**) from gtest
     }
     ```
 
-  - The test body can be any code under test. To determine the outcomes within the test body, user assertion such as *EXPECT_EQ* and *ASSERT_NE*.
+  - The test body can be any code under test. To determine the outcomes within the test body, use assertion such as *EXPECT_EQ* and *ASSERT_NE*.
 
     
 
@@ -157,7 +157,7 @@ This test is used 2 types of test macros(**TEST** and **TEST_P**) from gtest
   ```
 
   - TEST_P is used to set test case using test parameter sets
-  - To make test-case using TEST_P, define an individual value-parameterized test named *`TestName`* that uses the test fixture class *`TestFixtureName`* which is the test suit name
+  - To make test-case using TEST_P, define an individual value-parameterized test named *`TestName`* that uses the test fixture class *`TestFixtureName`* which is the test suite name
 
     ```
     TEST_P(TestFixtureName, TestName) {
