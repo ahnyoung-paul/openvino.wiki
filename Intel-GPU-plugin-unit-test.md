@@ -22,7 +22,7 @@ openvino/src/plugins/intel_gpu/tests	- root of Intel GPU unit test
   
   - fusion_test_common.cpp
     
-     - The base class for fusing test, i.e., BaseFusingTest , is implemented here. It tests whether the fusing is successful or not by comparing the execution results of the two networks, one is the fused network, the other is non fused network for same topology.
+     - The base class for fusing test, i.e., [BaseFusingTest](https://github.com/openvinotoolkit/openvino/blob/aded1a2c703fab75a93aaffbf5d7b0585a9d3ac4/src/plugins/intel_gpu/tests/fusions/fusion_test_common.hpp#L19), is implemented here. It tests whether the fusing is successful or not by comparing the execution results of the two networks, one is the fused network, the other is non fused network for same topology.
        - BaseFusingTest has an important method called compare. the compare method has the following three tasks.
             - Execute two networks (fused network and not fused network)
             - Compare the actual  number of executed primitives with the expected number of executed primitives in test params.
@@ -36,7 +36,7 @@ openvino/src/plugins/intel_gpu/tests	- root of Intel GPU unit test
   
        - Check that nodes such as eltwise or activation are fusing to the [primitive_name] as expected.
   
-  - The detail of how to add each instance is described below.
+  - The detail of how to add each instance is described [below](https://github.com/ahnyoung-paul/openvino/wiki/Intel-GPU-plugin-unit-test#how-to-make-test-case).
   
        ​    <!-- [Taylor] Please describe some details for the infra itself. For example, fusion_test_common.cpp: The base class for fusing test, i.e., BaseFusingTest [link to the code], is described here. It tests whether the fusing is successful or not by comparing the execution results of the two networks created from the target topology to check. Here it checks not only the output values but also the # of total primitives too. Note that the # of total primitives are to be specified by the creator of the test, according to the expected fusing results. For example...   
         [primtive_name]_fusion_tests.cpp: The test instance for each primitive [primitive_name]. The detail of how to add each instance is described below. [section link] -->
@@ -116,7 +116,7 @@ Note: Google Test filter = *fusings_gpu/conv_fp32_reorder_fsv16_to_bfyx.basic/0*
 
 ### gtest macros used in Intel GPU unit test
 
-Intel GPU unit tests is based on GoogleTest (aka gtest)
+Intel GPU unit tests is based on [GoogleTest (aka gtest)](https://google.github.io/googletest/)
 
 This test is used 2 types of test macros(**TEST** and **TEST_P**) from gtest
 
