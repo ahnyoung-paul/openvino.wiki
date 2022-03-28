@@ -22,11 +22,11 @@ openvino/src/plugins/intel_gpu/tests	- root of Intel GPU unit test
   
   - fusion_test_common.cpp
     
-     - The base class for fusing test, i.e., BaseFusingTest , is implemented here. It tests whether the fusing is successful or not by comparing the execution results of the two networks, one is the fused network, the other is not fused network for same topology.
+     - The base class for fusing test, i.e., BaseFusingTest , is implemented here. It tests whether the fusing is successful or not by comparing the execution results of the two networks, one is the fused network, the other is non fused network for same topology.
        - BaseFusingTest has an important method called compare. the compare method has the following three tasks.
             - Execute two networks (fused network and not fused network)
             - Compare the actual  number of executed primitives with the expected number of executed primitives in test params.
-            - Compare the results between fused network and not fused network.
+            - Compare the results between fused network and non fused network.
      
   - eltwise_fusing_test.cpp
     
