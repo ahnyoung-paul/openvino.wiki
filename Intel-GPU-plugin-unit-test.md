@@ -27,14 +27,14 @@ openvino/src/plugins/intel_gpu/tests	- root of Intel GPU unit test
   - [primitive_name]_fusion_test.cpp
        - Check that nodes such as eltwise or activation are fusing to the [primitive_name] as expected
   - The detail of how to add each instance is described [below](https://github.com/ahnyoung-paul/openvino/wiki/Intel-GPU-plugin-unit-test#how-to-make-test-case).
-       ​    <!-- [Taylor] Please describe some details for the infra itself. For example, fusion_test_common.cpp: The base class for fusing test, i.e., BaseFusingTest [link to the code], is described here. It tests whether the fusing is successful or not by comparing the execution results of the two networks created from the target topology to check. Here it checks not only the output values but also the # of total primitives too. Note that the # of total primitives are to be specified by the creator of the test, according to the expected fusing results. For example...   
+       ​    <!-- [Done][Taylor] Please describe some details for the infra itself. For example, fusion_test_common.cpp: The base class for fusing test, i.e., BaseFusingTest [link to the code], is described here. It tests whether the fusing is successful or not by comparing the execution results of the two networks created from the target topology to check. Here it checks not only the output values but also the # of total primitives too. Note that the # of total primitives are to be specified by the creator of the test, according to the expected fusing results. For example...   
         [primtive_name]_fusion_tests.cpp: The test instance for each primitive [primitive_name]. The detail of how to add each instance is described below. [section link] -->
   
 - test_cases
   - It is mainly checking that cldnn primitives and topology creation are working as designed
   - It also checks configurations for OpenCL functionalities such as cl_cache, cl_mem allocation and cl_command_queue modes
 <!-- `[Done][Mingyu] What do you mean by cache? is it clcache? => yes` -->
-<!-- `[Done][Mingyu] Why do you mean by border? is it a primitive? Then you don't need to mention it here.` -->
+<!-- `[Done][Mingyu] Why do you mean by border? is it a primitive? Then you don't need to mention it here.` Yes, border is prim -->
 
 - module_tests 
   - Unit tests for fundamental core modules such as ocl_user_events, format, layout, and usm memory
@@ -173,7 +173,7 @@ This test is used 2 types of test macros(**TEST** and **TEST_P**) from gtest
 
 You can find more detail from https://google.github.io/googletest/reference/testing.html
 
-<!-- `[Mingyu] Could you share BKM to prepare the test vector?` -->
+<!-- `[Mingyu] Could you share BKM to prepare the test vector?` Please check my updates -->
 
 ## How to make test case
 
