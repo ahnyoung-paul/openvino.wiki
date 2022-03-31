@@ -7,9 +7,6 @@
 	• Could you describe how we can get the test input/output of the test?
 -->
 
-
-# GPU unit test
-
 <!-- `[Mingyu] I think we need to start by answering "why clDNN unit tests are required on top of functional test? e.g. for kernel-specific testing, testing with fusion disabled...", "What is expected coverage of cldnn unit tests?"` `[Done][Mingyu] Let's use the term intel_gpu instead of cldnn if we don't have to use the word "cldnn".` --> 
 
 GPU plugin has two type tests: first is functional test s and second is unit tests.
