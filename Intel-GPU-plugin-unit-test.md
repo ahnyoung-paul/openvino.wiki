@@ -1,6 +1,6 @@
 <!--
 [Mingyu]
-	• What is the difference between functional test and unit test?
+	• What is the difference between functional test(OpenVINO level(IE)  ) and unit test(speicific kernel)?
 	• module test can use TEST_P. TEST and TEST_P are about "how to make test cases", not "how to run test cases"
 	• Could you add brief description(1~2 lines) on "what is fusion?"
 	• Isn't it necessary to mention checking optimized-graph after creating test?
@@ -11,9 +11,10 @@
 # Intel GPU unit test
 
 <!-- `[Mingyu] I think we need to start by answering "why clDNN unit tests are required on top of functional test? e.g. for kernel-specific testing, testing with fusion disabled...", "What is expected coverage of cldnn unit tests?"` `[Done][Mingyu] Let's use the term intel_gpu instead of cldnn if we don't have to use the word "cldnn".` --> 
+
 ## Structure of unit test
 
-Intel GPU unit test (a.k.a clDNN unit test) is a set of unit tests each of which is for testing all primitives, fusions and fundamental core types of GPU plugin. 
+Intel GPU unit test (aka clDNN unit test) is a set of unit tests each of which is for testing all primitives, fusions and fundamental core types of GPU plugin. 
 There are 4 sub categories of unit tests as below.
 
 ```bash
@@ -25,10 +26,15 @@ openvino/src/plugins/intel_gpu/tests	- root of Intel GPU unit test
 ```
 
 - fusions
-  - Unit tests to check whether the fusion is done as expected . <!--[Taylor] Tests to check whether the fusion is done as expected.  -->
+  - Fusion is an algorithms that fuse several operations into one optimized operation. for example, fusing convolution and simple Layers merge of a convolution layer and any of the simple layers listed below:
+       - Activation: ReLU, ELU, Sigmoid, Clamp, and others
+       - Eltwise: Sum, Prod(Multiply)
+       - Quantize, Scale
+  - Fusion unit tests checks whether the fusion is done as expected . <!--[Taylor] Tests to check whether the fusion is done as expected.  -->
   - fusion_test_common.cpp
      - The base class for fusing test, i.e., [BaseFusingTest](https://github.com/openvinotoolkit/openvino/blob/aded1a2c703fab75a93aaffbf5d7b0585a9d3ac4/src/plugins/intel_gpu/tests/fusions/fusion_test_common.hpp#L19), is implemented here. It tests whether the fusing is successful or not by comparing the execution results of the two networks, one is the fused network, the other is non fused network for same topology.
-       - [BaseFusingTest](https://github.com/openvinotoolkit/openvino/blob/aded1a2c703fab75a93aaffbf5d7b0585a9d3ac4/src/plugins/intel_gpu/tests/fusions/fusion_test_common.hpp#L19) has an important method called *compare()*. the *compare()* method has the following three tasks
+       - [BaseFusingTest](https://github.com/openvinotoolkit/openvino/blob/aded1a2c703fab75a93aaffbf5d7b0585a9d3ac4/src/plugins/intel_gpu/tests/fusions/fusion_test_common.hpp#L19) has an important method called *compare()*. 
+       - *compare()* method has the following three tasks
             - Execute two networks (fused network and not fused network)
             - Compare the actual  number of executed primitives with the expected number of executed primitives in test params
             - Compare the results between fused network and non fused network
@@ -58,6 +64,8 @@ openvino/src/plugins/intel_gpu/tests	- root of Intel GPU unit test
   - Utility functions such as Float16, random_gen and uniform_quantized_real_distribution
 <!-- `[Mingyu] Could you check with Russia team on the difference between module tests and test_cases? layout test is not high level interface test..` -->
 
+
+
 ## How to build
 
 1. Turn on ENABLE_TESTS and ENABLE_CLDNN_TESTS in cmake option
@@ -76,6 +84,7 @@ openvino/src/plugins/intel_gpu/tests	- root of Intel GPU unit test
    ```
 
 3. You can find _clDNN_unit_tests64_ in bin directory after build
+
 
 
 ## How to run unit test
@@ -108,28 +117,18 @@ Note: Google Test filter = *fusings_gpu/conv_fp32_reorder_fsv16_to_bfyx.basic/0*
 
 
 
-### gtest macros used in Intel GPU unit test
+## How to create new test case
 
-Intel GPU unit tests is based on [GoogleTest (aka gtest)](https://google.github.io/googletest/)
+### TEST and TEST_P (GoogleTest macros)
 
-This test is used 2 types of test macros(**TEST** and **TEST_P**) from gtest
+GPU unit tests are using 2 types of test macros(**TEST** and **TEST_P**)  in  [GoogleTest (aka gtest)](https://google.github.io/googletest/)
 
 - **TEST**
 
-  ```c++
-  TEST(user_event, can_create_as_not_complete_and_set) {
-      auto& stream = get_test_stream();
-      auto user_ev = stream.create_user_event(false);
-      user_ev->set();
-  
-      ASSERT_NE(std::dynamic_pointer_cast<ocl::ocl_user_event>(user_ev), nullptr);
-  }
-  ```
-
   - TEST is the simple test case macro.
-
+  
   - To make test-case using TEST,  define an individual test named *`TestName`* in the test suite *`TestSuiteName`*
-
+  
     ```
     TEST(TestSuiteName, TestName) {
       ... test body ...
@@ -142,41 +141,17 @@ This test is used 2 types of test macros(**TEST** and **TEST_P**) from gtest
 
 - **TEST_P**
 
-  ```c++
-  #define CASE_SPACE_TO_DEPTH_F32_1 { 2, 2, 8, 10 }, { 2, 8, 4, 5 }, space_to_depth::depth_mode::blocks_first, data_types::f32, format::bfyx, 2, data_types::f32, format::bfyx
-  #define CASE_SPACE_TO_DEPTH_F32_2 { 1, 2, 6, 6, 6 },  { 1, 54, 2, 2, 2 }, space_to_depth::depth_mode::depth_first, data_types::f32, format::bfzyx, 3, data_types::f32, format::bfyx
-  
-  class space_to_depth_quantize_i8 : public SpaceToDepthFusingsTest {};
-  TEST_P(space_to_depth_quantize_i8, basic) {
-      auto p = GetParam();
-      create_topologies(
-          input_layout("input", get_input_layout(p)),
-          data("out_low", get_mem(get_single_element_layout(p), -128)),
-          ...
-          reorder("reorder_bfyx", "quant", format::bfyx, data_types::f32)
-      );
-  
-      tolerance = 1.f;
-      execute(p);
-  }
-  
-  INSTANTIATE_TEST_SUITE_P(fusings_gpu, space_to_depth_quantize_i8, ::testing::ValuesIn(std::vector<space_to_depth_params>{
-      space_to_depth_params{ CASE_SPACE_TO_DEPTH_F32_1, 2, 3 },
-      space_to_depth_params{ CASE_SPACE_TO_DEPTH_F32_2, 2, 3 },
-  }));
-  ```
-
   - TEST_P is used to set test case using test parameter sets
   - To make test-case using TEST_P, define an individual value-parameterized test named *`TestName`* that uses the test fixture class *`TestFixtureName`* which is the test suite name
-
+  
     ```
     TEST_P(TestFixtureName, TestName) {
       ... statements ...
     }
     ```
-
+  
   - Then, instantiates the value-parameterized test suite *`TestSuiteName`* which is defined defined with TEST_P
-
+  
     ```c++
     INSTANTIATE_TEST_SUITE_P(InstantiationName,TestSuiteName,param_generator)
     ```
@@ -185,135 +160,13 @@ You can find more detail from https://google.github.io/googletest/reference/test
 
 <!-- `[Mingyu] Could you share BKM to prepare the test vector?` Please check my updates -->
 
-## How to make test case
 
-#### module_test and test_cases
 
-- This test cases is based on TEST and check the test result by comparing the execution results with expected values after running network created from the target topology to check.
-
-- *Input/filter/stride/output* data
-
-  - Make simple *input/Filter(Weight)/stride* for the according to the purpose of the each test and get the expected layout from *input/filter/stride*. 
-
-  - layout order in *engine.allocation_memory* is not *bfyx* but *bfxy*. For example, if input is {1,1,4,5}, the layout should be followed
-
-    ```C++
-    auto input = engine.allocate_memory({ data_types::f32, format::bfyx, { 1, 1, 5, 4 } });
-    ```
-
-  - Then, Fill the test values using *set_values* function and add it to topology.
-
-    ```C++
-    set_values(input, {
-        1.0f, 2.0f, 3.0f, 4.0f, 5.0f,
-        2.0f, 2.0f, 3.0f, 4.0f, 6.0f, 
-        3.0f, 3.0f, 3.0f, 5.0f, 1.0f, 
-        1.0f, 1.0f, 1.0f, 1.0f, 1.0f });
-    
-    topology topology(
-        input_layout("input", input->get_layout()),
-        data("weights", weights),
-        convolution("conv", "input", { "weights" }, { 1, 1, 1, 2 })); // stride is { 1, 1, 1, 2 }
-    ```
-
-  - In the case of stride, add stride info to convolution as options like example
-
-- This is the sample unit test case for general test
-
-  ```C++
-  template<typename T>
-  using VVF = std::vector<VF<T>>;        // feature map, defined in test_utils.h
-  
-  TEST(convolution_f32_fw_gpu, basic_convolution3D_no_bias) {
-      //  data is similar as in basic_convolution_no_bias
-      //  Filter : 2x3x1
-      //  Stride : 2x1x1
-      //  Input  : 4x5x1
-      //  Output : 2x3x1
-      
-      // Get cldnn::engine
-      auto& engine = get_test_engine();
-      
-      // Generate input, weights, and expected output
-      auto input = engine.allocate_memory({ data_types::f32, format::bfyx, { 1, 1, 5, 4 } });
-      auto weights = engine.allocate_memory({ data_types::f32, format::bfyx, { 1, 1, 3, 2 } });
-      set_values(input, {
-          1.0f, 2.0f, 3.0f, 4.0f, 5.0f,
-          2.0f, 2.0f, 3.0f, 4.0f, 6.0f, 
-          3.0f, 3.0f, 3.0f, 5.0f, 1.0f, 
-          1.0f, 1.0f, 1.0f, 1.0f, 1.0f });
-      set_values(weights, {
-          1.0f, 2.0f, 1.0f,
-          2.0f, 1.0f, 2.0f });
-      VVF<float> output_vec = {
-          { 20.0f, 27.0f, 38.0f },
-          { 17.0f, 19.0f, 19.0f } };
-      
-      // Create topology
-      topology topology(
-          input_layout("input", input->get_layout()),
-          data("weights", weights),
-          convolution("conv", "input", { "weights" }, { 1, 1, 1, 2 })); // Set stride {1, 1, 1, 2}
-      
-      // Create and execute network
-      network network(engine, topology);
-      network.set_input_data("input", input);
-      auto outputs = network.execute();
-      
-      // Check test result by comparing expected data
-      EXPECT_EQ(outputs.size(), size_t(1));
-      EXPECT_EQ(outputs.begin()->first, "conv");
-      auto output_memory = outputs.at("conv").get_memory();
-      auto output_layout = output_memory->get_layout();
-      cldnn::mem_lock<float> output_ptr(output_memory, get_test_stream());
-      EXPECT_EQ(output_layout.format, format::bfyx);
-      for (int y = 0; y < y_size; ++y) {
-          for (int x = 0; x < x_size; ++x) {
-              EXPECT_EQ(output_vec[y][x], output_ptr[y * x_size + x]);
-          }
-      }
-  }
-  ```
-
-#### fusions
+### fusions
 
 - It is implemented based on TEST_P because there are many cases where multiple layouts are tested in the same topology
 - If the fusing test class is already existed, you can use it. otherwise, you should make new fusing test class which is inherited [BaseFusingTest](https://github.com/openvinotoolkit/openvino/blob/aded1a2c703fab75a93aaffbf5d7b0585a9d3ac4/src/plugins/intel_gpu/tests/fusions/fusion_test_common.hpp#L19)
-  - The new fusing test class should create the following three methods
-    - **execute**: Create fused / non fused networks and call *compare* method after setting input
-    - **get_input_layout**: Construct input layout by test params
-    - **get_per_channel_layout**: Create layout has only one channel. it is used for scale data
-
-    ```C++
-    class ConvFusingTest : public BaseFusingTest<convolution_test_params> {
-    public:
-        void execute(convolution_test_params& p) {
-            auto input_prim = get_mem(get_input_layout(p));
-            network network_not_fused(this->engine, this->topology_non_fused, bo_not_fused);
-            network network_fused(this->engine, this->topology_fused, bo_fused);
-            network_fused.set_input_data("input", input_prim);
-            network_not_fused.set_input_data("input", input_prim);
-            compare(network_not_fused, network_fused, p);
-            auto find_conv = [](primitive_info& p) -> bool {
-                if (p.original_id == "conv_prim")
-                    return true;
-                return false;
-            };
-            auto pi_fused = network_fused.get_primitives_info();
-            auto info_fused = std::find_if(pi_fused.begin(), pi_fused.end(), find_conv);
-            if (info_fused != pi_fused.end())
-                std::cout << "kernel: " << info_fused->kernel_id << std::endl;
-        }
-        layout get_input_layout(convolution_test_params& p) {
-            auto pad = p.pad;
-            std::vector<int> pad_ = { 0, 0, pad.spatial[0], pad.spatial[1] };
-            return layout{ p.data_type, p.input_format, p.in_shape, padding{ pad_ } };
-        }
-        layout get_per_channel_layout(convolution_test_params& p) {
-            return layout{ p.default_type, p.default_format, tensor{1, p.out_shape.feature[0], 1, 1} };
-        }
-    };
-    ```
+  - The new fusing test class should create execute() method which creates fused / non fused networks and calsl *compare* method after setting input
 
 - Create test case using TEST_P
   - You can make the desired networks using create_topologies. 
@@ -352,12 +205,9 @@ You can find more detail from https://google.github.io/googletest/reference/test
     ```
 
   - If you want to change some node's layout format to specific format, you can change it using *build_option::force_implementations*.
-    - In the same codes, *conv_prim* is set to *format::b_fs_yx_fsv16* by *build_option::force_implementations*
-  - *tolerance* is used as to threshold to check whether or not output result are same between fused network and non fused network in *compare* function.
-
-    ```c++
-    ASSERT_NEAR(ref[i], output_ptr[i], tolerance) << "i = " << i;
-    ```
+    
+    - In the sample codes, *conv_prim* is set to *format::b_fs_yx_fsv16* by *build_option::force_implementations*
+- *tolerance* is used as to threshold to check whether or not output result are same between fused network and non fused network in *compare* function.
   
 - After the test case is implemented, use INSTANTIATE_TEST_SUITE_P to set the test suite for each parameter case as follows. 
 
@@ -394,3 +244,26 @@ INSTANTIATE_TEST_SUITE_P(fusings_gpu, conv_fp32_scale, ::testing::ValuesIn(std::
 }));
 ```
 
+
+
+### module_test and test_cases
+
+- module_test and test_cases are testing GPU plugin using both TEST and TEST_P.
+
+- You can make TEST_P cases like fusion test
+
+- TEST checks the test result by comparing the execution results with expected values after running network created from the target topology to check.
+
+  - It is important to generate test input and expected output result in TEST
+  - You can create input data and expected output data using the 3 following ways:
+    - Generate simple input data and calculate the expected output data from input data manually like [basic_deformable_convolution_def_group1_2](https://github.com/openvinotoolkit/openvino/blob/master/src/plugins/intel_gpu/tests/test_cases/convolution_gpu_test.cpp#L254)
+    - Generate random input and get the expected output using reference function which is made in the test codes like [mvn_test_across_channels_outside_sqrt_bfyx](https://github.com/openvinotoolkit/openvino/blob/master/src/plugins/intel_gpu/tests/test_cases/mvn_gpu_test.cpp#L108)
+    - Generate random input and get the expected output from another reference kernel which is existed in cldnn kernels like [mvn_random_test_bsv32](https://github.com/openvinotoolkit/openvino/blob/master/src/plugins/intel_gpu/tests/test_cases/mvn_gpu_test.cpp#L793)
+
+- When you allocate input data, please keep in mind that the layout order in *engine.allocation_memory* is not *bfyx* but *bfxy*. For example, if input is {1,1,4,5}, the layout should be below
+
+  ```c++
+  auto input = engine.allocate_memory({ data_types::f32, format::bfyx, { 1, 1, 5, 4 } });
+  ```
+
+  
