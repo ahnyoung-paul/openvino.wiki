@@ -29,43 +29,47 @@ openvino/src/plugins/intel_gpu/tests	- root of Intel GPU unit test
 └── test_utils
 ```
 
-- fusions
-  - Fusion is an algorithms that fuse several operations into one optimized operation. for example, fusing convolution and simple Layers merge of a convolution layer and any of the simple layers listed below:
-       - Activation: ReLU, ELU, Sigmoid, Clamp, and others
-       - Eltwise: Sum, Prod(Multiply)
-       - Quantize, Scale
-  - Fusion unit tests checks whether the fusion is done as expected . <!--[Taylor] Tests to check whether the fusion is done as expected.  -->
-  - fusion_test_common.cpp
-     - The base class for fusing test, i.e., [BaseFusingTest](https://github.com/openvinotoolkit/openvino/blob/aded1a2c703fab75a93aaffbf5d7b0585a9d3ac4/src/plugins/intel_gpu/tests/fusions/fusion_test_common.hpp#L19), is implemented here. It tests whether the fusing is successful or not by comparing the execution results of the two networks, one is the fused network, the other is non fused network for same topology.
-       - [BaseFusingTest](https://github.com/openvinotoolkit/openvino/blob/aded1a2c703fab75a93aaffbf5d7b0585a9d3ac4/src/plugins/intel_gpu/tests/fusions/fusion_test_common.hpp#L19) has an important method called *compare()*. 
-       - *compare()* method has the following three tasks
-            - Execute two networks (fused network and not fused network)
-            - Compare the actual  number of executed primitives with the expected number of executed primitives in test params
-            - Compare the results between fused network and non fused network
-  - eltwise_fusing_test.cpp
-       - Check whether or not eltwise is fused to other primitives as expected
-  - [primitive_name]_fusion_test.cpp
-       - Check that nodes such as eltwise or activation are fusing to the [primitive_name] as expected
-  - The detail of how to add each instance is described [below](https://github.com/ahnyoung-paul/openvino/wiki/Intel-GPU-plugin-unit-test#how-to-make-test-case).
-       ​    <!-- [Done][Taylor] Please describe some details for the infra itself. For example, fusion_test_common.cpp: The base class for fusing test, i.e., BaseFusingTest [link to the code], is described here. It tests whether the fusing is successful or not by comparing the execution results of the two networks created from the target topology to check. Here it checks not only the output values but also the # of total primitives too. Note that the # of total primitives are to be specified by the creator of the test, according to the expected fusing results. For example...   
-        [primtive_name]_fusion_tests.cpp: The test instance for each primitive [primitive_name]. The detail of how to add each instance is described below. [section link] -->
-  
-- test_cases
-  - It is mainly checking that cldnn primitives and topology creation are working as designed
-  - It also checks configurations for OpenCL functionalities such as cl_cache, cl_mem allocation and cl_command_queue modes
+### fusions
+
+- Fusion is an algorithms that fuse several operations into one optimized operation. for example, fusing convolution and simple Layers merge of a convolution layer and any of the simple layers listed below:
+     - Activation: ReLU, ELU, Sigmoid, Clamp, and others
+     - Eltwise: Sum, Prod(Multiply)
+     - Quantize, Scale
+- Fusion unit tests checks whether the fusion is done as expected . <!--[Taylor] Tests to check whether the fusion is done as expected.  -->
+- fusion_test_common.cpp
+   - The base class for fusing test, i.e., [BaseFusingTest](https://github.com/openvinotoolkit/openvino/blob/aded1a2c703fab75a93aaffbf5d7b0585a9d3ac4/src/plugins/intel_gpu/tests/fusions/fusion_test_common.hpp#L19), is implemented here. It tests whether the fusing is successful or not by comparing the execution results of the two networks, one is the fused network, the other is non fused network for same topology.
+     - [BaseFusingTest](https://github.com/openvinotoolkit/openvino/blob/aded1a2c703fab75a93aaffbf5d7b0585a9d3ac4/src/plugins/intel_gpu/tests/fusions/fusion_test_common.hpp#L19) has an important method called *compare()*. 
+     - *compare()* method has the following three tasks
+          - Execute two networks (fused network and not fused network)
+          - Compare the actual  number of executed primitives with the expected number of executed primitives in test params
+          - Compare the results between fused network and non fused network
+- eltwise_fusing_test.cpp
+     - Check whether or not eltwise is fused to other primitives as expected
+- [primitive_name]_fusion_test.cpp
+     - Check that nodes such as eltwise or activation are fusing to the [primitive_name] as expected
+- The detail of how to add each instance is described [below](https://github.com/ahnyoung-paul/openvino/wiki/Intel-GPU-plugin-unit-test#how-to-make-test-case).
+     ​    <!-- [Done][Taylor] Please describe some details for the infra itself. For example, fusion_test_common.cpp: The base class for fusing test, i.e., BaseFusingTest [link to the code], is described here. It tests whether the fusing is successful or not by comparing the execution results of the two networks created from the target topology to check. Here it checks not only the output values but also the # of total primitives too. Note that the # of total primitives are to be specified by the creator of the test, according to the expected fusing results. For example...   
+      [primtive_name]_fusion_tests.cpp: The test instance for each primitive [primitive_name]. The detail of how to add each instance is described below. [section link] -->
+
+### test_cases
+
+- It is mainly checking that cldnn primitives and topology creation are working as designed
+- It also checks configurations for OpenCL functionalities such as cl_cache, cl_mem allocation and cl_command_queue modes
 <!-- `[Done][Mingyu] What do you mean by cache? is it clcache? => yes` -->
 <!-- `[Done][Mingyu] Why do you mean by border? is it a primitive? Then you don't need to mention it here.` Yes, border is prim -->
 
-- module_tests 
-  - Unit tests for fundamental core modules such as ocl_user_events, format, layout, and usm memory
-    - Check ocl_user_event is working as expected
-    - Check all format is converted to the string and trait
-    - Check various layouts are created as expected
-    - Check usm_host and  usm device memory buffer creation and read/write functionality
+### module_tests 
 
-- test_utils
-  - Defined base functions of unit test such as *get_test_engine()* which returns cldnn::engine
-  - Utility functions such as Float16, random_gen and uniform_quantized_real_distribution
+- Unit tests for fundamental core modules such as ocl_user_events, format, layout, and usm memory
+  - Check ocl_user_event is working as expected
+  - Check all format is converted to the string and trait
+  - Check various layouts are created as expected
+  - Check usm_host and  usm device memory buffer creation and read/write functionality
+
+### test_utils
+
+- Defined base functions of unit test such as *get_test_engine()* which returns cldnn::engine
+- Utility functions such as Float16, random_gen and uniform_quantized_real_distribution
 <!-- `[Mingyu] Could you check with Russia team on the difference between module tests and test_cases? layout test is not high level interface test..` -->
 
 
@@ -131,38 +135,38 @@ Note: Google Test filter = *fusings_gpu/conv_fp32_reorder_fsv16_to_bfyx.basic/0*
 
 GPU unit tests are using 2 types of test macros(**TEST** and **TEST_P**)  in  [GoogleTest (aka gtest)](https://google.github.io/googletest/)
 
-- **TEST**
+### **TEST**
 
-  - TEST is the simple test case macro.
-  
-  - To make test-case using TEST,  define an individual test named *`TestName`* in the test suite *`TestSuiteName`*
-  
-    ```
-    TEST(TestSuiteName, TestName) {
-      ... test body ...
-    }
-    ```
+- TEST is the simple test case macro.
 
-  - The test body can be any code under test. To determine the outcomes within the test body, use assertion such as *EXPECT_EQ* and *ASSERT_NE*.
+- To make test-case using TEST,  define an individual test named *`TestName`* in the test suite *`TestSuiteName`*
 
-    
+  ```
+  TEST(TestSuiteName, TestName) {
+    ... test body ...
+  }
+  ```
 
-- **TEST_P**
+- The test body can be any code under test. To determine the outcomes within the test body, use assertion such as *EXPECT_EQ* and *ASSERT_NE*.
 
-  - TEST_P is used to set test case using test parameter sets
-  - To make test-case using TEST_P, define an individual value-parameterized test named *`TestName`* that uses the test fixture class *`TestFixtureName`* which is the test suite name
   
-    ```
-    TEST_P(TestFixtureName, TestName) {
-      ... statements ...
-    }
-    ```
-  
-  - Then, instantiates the value-parameterized test suite *`TestSuiteName`* which is defined defined with TEST_P
-  
-    ```c++
-    INSTANTIATE_TEST_SUITE_P(InstantiationName,TestSuiteName,param_generator)
-    ```
+
+### **TEST_P**
+
+- TEST_P is used to set test case using test parameter sets
+- To make test-case using TEST_P, define an individual value-parameterized test named *`TestName`* that uses the test fixture class *`TestFixtureName`* which is the test suite name
+
+  ```
+  TEST_P(TestFixtureName, TestName) {
+    ... statements ...
+  }
+  ```
+
+- Then, instantiates the value-parameterized test suite *`TestSuiteName`* which is defined defined with TEST_P
+
+  ```c++
+  INSTANTIATE_TEST_SUITE_P(InstantiationName,TestSuiteName,param_generator)
+  ```
 
 You can find more detail from https://google.github.io/googletest/reference/testing.html
 
@@ -273,3 +277,5 @@ INSTANTIATE_TEST_SUITE_P(fusings_gpu, conv_fp32_scale, ::testing::ValuesIn(std::
   ```c++
   auto input = engine.allocate_memory({ data_types::f32, format::bfyx, { 1, 1, 5, 4 } });
   ```
+
+  
