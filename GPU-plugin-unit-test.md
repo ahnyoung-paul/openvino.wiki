@@ -12,7 +12,7 @@
 GPU plugin has two type tests: first is functional test s and second is unit tests.
 
 - The functional test is testing single layer, behavior, sub graph and low precision transformation on inference engine level for various layout and data types such as fp16 and fp32.
-- The unit test is testing cldnn primitive and core type modules on GPU plugin level. Unlike functional test, it is possible to test by explicitly specifying the format of the input such as bfyx or b_fs_yx_fsv16
+- The unit test is testing cldnn primitive and core type modules on GPU plugin level. Unlike functional test, it is possible to test by explicitly specifying the format of the input such as `bfyx` or `b_fs_yx_fsv16`
 
 
 
@@ -46,7 +46,7 @@ openvino/src/plugins/intel_gpu/tests	- root of Intel GPU unit test
        - Check whether or not eltwise is fused to other primitives as expected
   - [primitive_name]_fusion_test.cpp
        - Check that nodes such as eltwise or activation are fusing to the [primitive_name] as expected
-  - The detail of how to add each instance is described [below](https://github.com/ahnyoung-paul/openvino/wiki/Intel-GPU-plugin-unit-test#how-to-make-test-case).
+  - The detail of how to add each instance is described [below](https://github.com/ahnyoung-paul/openvino/wiki/GPU-plugin-unit-test#how-to-create-new-test-case).
        ​    <!-- [Done][Taylor] Please describe some details for the infra itself. For example, fusion_test_common.cpp: The base class for fusing test, i.e., BaseFusingTest [link to the code], is described here. It tests whether the fusing is successful or not by comparing the execution results of the two networks created from the target topology to check. Here it checks not only the output values but also the # of total primitives too. Note that the # of total primitives are to be specified by the creator of the test, according to the expected fusing results. For example...   
         [primtive_name]_fusion_tests.cpp: The test instance for each primitive [primitive_name]. The detail of how to add each instance is described below. [section link] -->
 
