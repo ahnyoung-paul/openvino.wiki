@@ -262,7 +262,7 @@ INSTANTIATE_TEST_SUITE_P(fusings_gpu, conv_fp32_scale, ::testing::ValuesIn(std::
 
 - module_test and test_cases are testing GPU plugin using both TEST and TEST_P.
 
-- You can make TEST_P cases like fusion test
+- You can make TEST_P cases like [fusion test](https://github.com/ahnyoung-paul/openvino/wiki/GPU-plugin-unit-test#test_p)
 
 - TEST checks the test result by comparing the execution results with expected values after running network created from the target topology to check.
 
