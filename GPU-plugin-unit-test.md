@@ -74,7 +74,7 @@ openvino/src/plugins/intel_gpu/tests	- root of Intel GPU unit test
 
 ## Build unit test
 
-1. Turn on ENABLE_TESTS and ENABLE_CLDNN_TESTS in cmake option
+1. Turn on `ENABLE_TESTS` and `ENABLE_CLDNN_TESTS` in cmake option
 
    ```bash
    cmake -DCMAKE_BUILD_TYPE=Release \
@@ -89,13 +89,13 @@ openvino/src/plugins/intel_gpu/tests	- root of Intel GPU unit test
    make clDNN_unit_tests
    ```
 
-3. You can find _clDNN_unit_tests64_ in bin directory after build
+3. You can find _`clDNN_unit_tests64`_ in bin directory after build
 
 
 
 ## Run unit test
 
-You can run _clDNN_unit_tests64_ in bin directory which is the output of openvino build
+You can run _`clDNN_unit_tests64`_ in bin directory which is the output of openvino build
 
 If you want to run specific unit test, you can use gtest_filter option as follows:
 
@@ -132,7 +132,7 @@ Note: Google Test filter = *fusings_gpu/conv_fp32_reorder_fsv16_to_bfyx.basic/0*
 GPU unit tests are using 2 types of test macros(**TEST** and **TEST_P**)  in  [GoogleTest (aka gtest)](https://google.github.io/googletest/)
 
 - ### **TEST**
-  - TEST is the simple test case macro.
+  - **TEST** is the simple test case macro.
 
   - To make test-case using **TEST**,  define an individual test named *`TestName`* in the test suite *`TestSuiteName`*
 
@@ -142,7 +142,7 @@ GPU unit tests are using 2 types of test macros(**TEST** and **TEST_P**)  in  [G
     }
     ```
 
-  - The test body can be any code under test. To determine the outcomes within the test body, use assertion such as *EXPECT_EQ* and *ASSERT_NE*.
+  - The test body can be any code under test. To determine the outcomes within the test body, use assertion such as *`EXPECT_EQ`* and *`ASSERT_NE`*.
 
   
 
@@ -157,7 +157,7 @@ GPU unit tests are using 2 types of test macros(**TEST** and **TEST_P**)  in  [G
     }
     ```
 
-  - Then, instantiates the value-parameterized test suite *`TestSuiteName`* which is defined defined with TEST_P
+  - Then, instantiates the value-parameterized test suite *`TestSuiteName`* which is defined defined with **TEST_P**
 
     ```c++
     INSTANTIATE_TEST_SUITE_P(InstantiationName,TestSuiteName,param_generator)
@@ -169,11 +169,33 @@ You can find more detail from https://google.github.io/googletest/reference/test
 
 
 
+## module_test and test_cases
+
+- module_test and test_cases are testing GPU plugin using both **TEST_P** and **TEST**.
+
+- Please refer to [the fusion test](https://github.com/ahnyoung-paul/openvino/wiki/GPU-plugin-unit-test#fusions-1) for the test case based on **TEST_P**
+
+- **TEST** checks the test result by comparing the execution results with expected values after running network created from the target topology to check.
+
+  - It is important to generate test input and expected output result in **TEST**
+  - You can create input data and expected output data using the 3 following ways:
+    - Generate simple input data and calculate the expected output data from input data manually like [basic_deformable_convolution_def_group1_2](https://github.com/openvinotoolkit/openvino/blob/master/src/plugins/intel_gpu/tests/test_cases/convolution_gpu_test.cpp#L254)
+    - Generate random input and get the expected output using reference function which is made in the test codes like [mvn_test_across_channels_outside_sqrt_bfyx](https://github.com/openvinotoolkit/openvino/blob/master/src/plugins/intel_gpu/tests/test_cases/mvn_gpu_test.cpp#L108)
+    - Generate random input and get the expected output from another reference kernel which is existed in cldnn kernels like [mvn_random_test_bsv32](https://github.com/openvinotoolkit/openvino/blob/master/src/plugins/intel_gpu/tests/test_cases/mvn_gpu_test.cpp#L793)
+
+- When you allocate input data, please keep in mind that the layout order in *`engine.allocation_memory`* is not *`bfyx`* but *`bfxy`*. i.e., example, if input is {1,1,4,5}, the layout should be below
+
+  ```c++
+  auto input = engine.allocate_memory({ data_types::f32, format::bfyx, { 1, 1, 5, 4 } });
+  ```
+
+
+
 ## fusions
 
 - It is implemented based on **TEST_P** because there are many cases where multiple layouts are tested in the same topology
 - If the fusing test class is already existed, you can use it. otherwise, you should make new fusing test class which is inherited [BaseFusingTest](https://github.com/openvinotoolkit/openvino/blob/aded1a2c703fab75a93aaffbf5d7b0585a9d3ac4/src/plugins/intel_gpu/tests/fusions/fusion_test_common.hpp#L19)
-  - The new fusing test class should create execute() method which creates fused / non fused networks and calls *compare* method after setting input
+  - The new fusing test class should create `execute()` method which creates fused / non fused networks and calls *`compare`* method after setting input
 
 - Create test case using **TEST_P**
   - You can make the desired networks using create_topologies. 
@@ -211,15 +233,15 @@ You can find more detail from https://google.github.io/googletest/reference/test
     
     ```
 
-  - If you want to change some node's layout format to specific format, you can change it using *build_option::force_implementations*.
+  - If you want to change some node's layout format to specific format, you can change it using *`build_option::force_implementations`*.
     
-    - In the sample codes, *conv_prim* is set to *format::b_fs_yx_fsv16* by *build_option::force_implementations*
-- *tolerance* is used as to threshold to check whether or not output result are same between fused network and non fused network in *compare* function.
+    - In the sample codes, *`conv_prim`* is set to *`format::b_fs_yx_fsv16`* by *`build_option::force_implementations`*
+- *`tolerance`* is used as to threshold to check whether or not output result are same between fused network and non fused network in *`compare`* function.
   
-- After the test case is implemented, use **INSTANTIATE_TEST_SUITE_P** to set the test suite for each parameter case as follows. 
+- After the test case is implemented, use `INSTANTIATE_TEST_SUITE_P` to set the test suite for each parameter case as follows. 
 
-  - Check all variables in *convolution_test_params* to make **CASE_CONV_FP32_2**. 
-    - In *convolution_test_params*, all tensor, format, and data_types are used in common in all convolution fusing tests. So you can define **CASE_CONV_FP32_2** with all variables except *expected_fused_primitives* and *expected_not_fused_primitives*
+  - Check all variables in *`convolution_test_params`* to make `CASE_CONV_FP32_2`. 
+    - In *`convolution_test_params`*, all tensor, format, and data_types are used in common in all convolution fusing tests. So you can define `CASE_CONV_FP32_2` with all variables except *`expected_fused_primitives`* and *`expected_not_fused_primitives`*
 
 ```c++
 struct convolution_test_params {
@@ -250,27 +272,3 @@ INSTANTIATE_TEST_SUITE_P(fusings_gpu, conv_fp32_scale, ::testing::ValuesIn(std::
     convolution_test_params{ CASE_CONV_FP32_3, 2, 3 },
 }));
 ```
-
-
-
-## module_test and test_cases
-
-- module_test and test_cases are testing GPU plugin using both **TEST** and **TEST_P**.
-
-- You can make **TEST_P** cases like [fusion test](https://github.com/ahnyoung-paul/openvino/wiki/GPU-plugin-unit-test#fusions-1)
-
-- **TEST** checks the test result by comparing the execution results with expected values after running network created from the target topology to check.
-
-  - It is important to generate test input and expected output result in **TEST**
-  - You can create input data and expected output data using the 3 following ways:
-    - Generate simple input data and calculate the expected output data from input data manually like [basic_deformable_convolution_def_group1_2](https://github.com/openvinotoolkit/openvino/blob/master/src/plugins/intel_gpu/tests/test_cases/convolution_gpu_test.cpp#L254)
-    - Generate random input and get the expected output using reference function which is made in the test codes like [mvn_test_across_channels_outside_sqrt_bfyx](https://github.com/openvinotoolkit/openvino/blob/master/src/plugins/intel_gpu/tests/test_cases/mvn_gpu_test.cpp#L108)
-    - Generate random input and get the expected output from another reference kernel which is existed in cldnn kernels like [mvn_random_test_bsv32](https://github.com/openvinotoolkit/openvino/blob/master/src/plugins/intel_gpu/tests/test_cases/mvn_gpu_test.cpp#L793)
-
-- When you allocate input data, please keep in mind that the layout order in *engine.allocation_memory* is not *bfyx* but *bfxy*. i.e., example, if input is {1,1,4,5}, the layout should be below
-
-  ```c++
-  auto input = engine.allocate_memory({ data_types::f32, format::bfyx, { 1, 1, 5, 4 } });
-  ```
-
-  
