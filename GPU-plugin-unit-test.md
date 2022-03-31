@@ -37,8 +37,8 @@ openvino/src/plugins/intel_gpu/tests	- root of Intel GPU unit test
   - Fusion unit tests checks whether the fusion is done as expected . <!--[Taylor] Tests to check whether the fusion is done as expected.  -->
   - fusion_test_common.cpp
      - The base class for fusing test, i.e., [BaseFusingTest](https://github.com/openvinotoolkit/openvino/blob/aded1a2c703fab75a93aaffbf5d7b0585a9d3ac4/src/plugins/intel_gpu/tests/fusions/fusion_test_common.hpp#L19), is implemented here. It tests whether the fusing is successful or not by comparing the execution results of the two networks, one is the fused network, the other is non fused network for same topology.
-       - [BaseFusingTest](https://github.com/openvinotoolkit/openvino/blob/aded1a2c703fab75a93aaffbf5d7b0585a9d3ac4/src/plugins/intel_gpu/tests/fusions/fusion_test_common.hpp#L19) has an important method called *compare()*. 
-       - *compare()* method has the following three tasks
+       - [BaseFusingTest](https://github.com/openvinotoolkit/openvino/blob/aded1a2c703fab75a93aaffbf5d7b0585a9d3ac4/src/plugins/intel_gpu/tests/fusions/fusion_test_common.hpp#L19) has an important method called *`compare()`*. 
+       - *`compare()`* method has the following three tasks
             - Execute two networks (fused network and not fused network)
             - Compare the actual  number of executed primitives with the expected number of executed primitives in test params
             - Compare the results between fused network and non fused network
@@ -64,7 +64,7 @@ openvino/src/plugins/intel_gpu/tests	- root of Intel GPU unit test
     - Check usm_host and  usm device memory buffer creation and read/write functionality
 
 - ### test_utils
-  - Defined base functions of unit test such as *get_test_engine()* which returns cldnn::engine
+  - Defined base functions of unit test such as *`get_test_engine()`* which returns `cldnn::engine`
   - Utility functions such as Float16, random_gen and uniform_quantized_real_distribution
     <!-- `[Mingyu] Could you check with Russia team on the difference between module tests and test_cases? layout test is not high level interface test..` -->
 
