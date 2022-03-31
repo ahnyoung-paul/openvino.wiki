@@ -8,9 +8,16 @@
 -->
 
 
-# Intel GPU unit test
+# GPU unit test
 
 <!-- `[Mingyu] I think we need to start by answering "why clDNN unit tests are required on top of functional test? e.g. for kernel-specific testing, testing with fusion disabled...", "What is expected coverage of cldnn unit tests?"` `[Done][Mingyu] Let's use the term intel_gpu instead of cldnn if we don't have to use the word "cldnn".` --> 
+
+GPU plugin has two type tests: first is functional test s and second is unit tests.
+
+- The functional test is testing single layer, behavior, sub graph and low precision transformation on inference engine level for various layout and data types such as fp16 and fp32.
+- The unit test is testing cldnn primitive and core type modules on GPU plugin level. Unlike functional test, it is possible to test by explicitly specifying the format of the input such as bfyx or b_fs_yx_fsv16
+
+
 
 ## Structure of unit test
 
@@ -66,7 +73,9 @@ openvino/src/plugins/intel_gpu/tests	- root of Intel GPU unit test
 
 
 
-## How to build
+## How to run unit tests
+
+### Build unit test
 
 1. Turn on ENABLE_TESTS and ENABLE_CLDNN_TESTS in cmake option
 
@@ -87,7 +96,7 @@ openvino/src/plugins/intel_gpu/tests	- root of Intel GPU unit test
 
 
 
-## How to run unit test
+### Run unit test
 
 You can run _clDNN_unit_tests64_ in bin directory which is the output of openvino build
 
@@ -114,6 +123,8 @@ Note: Google Test filter = *fusings_gpu/conv_fp32_reorder_fsv16_to_bfyx.basic/0*
 [==========] 1 test from 1 test suite ran. (85 ms total)
 [  PASSED  ] 1 test.
 ```
+
+
 
 
 
@@ -166,7 +177,7 @@ You can find more detail from https://google.github.io/googletest/reference/test
 
 - It is implemented based on TEST_P because there are many cases where multiple layouts are tested in the same topology
 - If the fusing test class is already existed, you can use it. otherwise, you should make new fusing test class which is inherited [BaseFusingTest](https://github.com/openvinotoolkit/openvino/blob/aded1a2c703fab75a93aaffbf5d7b0585a9d3ac4/src/plugins/intel_gpu/tests/fusions/fusion_test_common.hpp#L19)
-  - The new fusing test class should create execute() method which creates fused / non fused networks and calsl *compare* method after setting input
+  - The new fusing test class should create execute() method which creates fused / non fused networks and calls *compare* method after setting input
 
 - Create test case using TEST_P
   - You can make the desired networks using create_topologies. 
@@ -260,7 +271,7 @@ INSTANTIATE_TEST_SUITE_P(fusings_gpu, conv_fp32_scale, ::testing::ValuesIn(std::
     - Generate random input and get the expected output using reference function which is made in the test codes like [mvn_test_across_channels_outside_sqrt_bfyx](https://github.com/openvinotoolkit/openvino/blob/master/src/plugins/intel_gpu/tests/test_cases/mvn_gpu_test.cpp#L108)
     - Generate random input and get the expected output from another reference kernel which is existed in cldnn kernels like [mvn_random_test_bsv32](https://github.com/openvinotoolkit/openvino/blob/master/src/plugins/intel_gpu/tests/test_cases/mvn_gpu_test.cpp#L793)
 
-- When you allocate input data, please keep in mind that the layout order in *engine.allocation_memory* is not *bfyx* but *bfxy*. For example, if input is {1,1,4,5}, the layout should be below
+- When you allocate input data, please keep in mind that the layout order in *engine.allocation_memory* is not *bfyx* but *bfxy*. i.e., example, if input is {1,1,4,5}, the layout should be below
 
   ```c++
   auto input = engine.allocate_memory({ data_types::f32, format::bfyx, { 1, 1, 5, 4 } });
