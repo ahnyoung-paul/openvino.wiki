@@ -163,8 +163,6 @@ GPU unit tests are using 2 types of test macros(**TEST** and **TEST_P**)  in  [G
     INSTANTIATE_TEST_SUITE_P(InstantiationName,TestSuiteName,param_generator)
     ```
 
-You can find more detail from https://google.github.io/googletest/reference/testing.html
-
 <!-- `[Mingyu] Could you share BKM to prepare the test vector?` Please check my updates -->
 
 
