@@ -1,14 +1,3 @@
-<!--
-[Mingyu]
-	• What is the difference between functional test(OpenVINO level(IE)  ) and unit test(speicific kernel)?
-	• module test can use TEST_P. TEST and TEST_P are about "how to make test cases", not "how to run test cases"
-	• Could you add brief description(1~2 lines) on "what is fusion?"
-	• Isn't it necessary to mention checking optimized-graph after creating test?
-	• Could you describe how we can get the test input/output of the test?
--->
-
-<!-- `[Mingyu] I think we need to start by answering "why clDNN unit tests are required on top of functional test? e.g. for kernel-specific testing, testing with fusion disabled...", "What is expected coverage of cldnn unit tests?"` `[Done][Mingyu] Let's use the term intel_gpu instead of cldnn if we don't have to use the word "cldnn".` --> 
-
 GPU plugin has two type tests: first is functional test s and second is unit tests.
 
 - The functional test is testing single layer, behavior, sub graph and low precision transformation on inference engine level for various layout and data types such as fp16 and fp32.
@@ -46,8 +35,6 @@ openvino/src/plugins/intel_gpu/tests	- root of Intel GPU unit test
   - [primitive_name]_fusion_test.cpp
        - Check that nodes such as eltwise or activation are fusing to the [primitive_name] as expected
   - The detail of how to add each instance is described [below](https://github.com/ahnyoung-paul/openvino/wiki/GPU-plugin-unit-test#how-to-create-new-test-case).
-       ​    <!-- [Done][Taylor] Please describe some details for the infra itself. For example, fusion_test_common.cpp: The base class for fusing test, i.e., BaseFusingTest [link to the code], is described here. It tests whether the fusing is successful or not by comparing the execution results of the two networks created from the target topology to check. Here it checks not only the output values but also the # of total primitives too. Note that the # of total primitives are to be specified by the creator of the test, according to the expected fusing results. For example...   
-        [primtive_name]_fusion_tests.cpp: The test instance for each primitive [primitive_name]. The detail of how to add each instance is described below. [section link] -->
 
 - ### test_cases
   - It is mainly checking that cldnn primitives and topology creation are working as designed
@@ -65,8 +52,6 @@ openvino/src/plugins/intel_gpu/tests	- root of Intel GPU unit test
 - ### test_utils
   - Defined base functions of unit test such as *`get_test_engine()`* which returns `cldnn::engine`
   - Utility functions such as Float16, random_gen and uniform_quantized_real_distribution
-    <!-- `[Mingyu] Could you check with Russia team on the difference between module tests and test_cases? layout test is not high level interface test..` -->
-
 
 
 # How to run unit tests
@@ -121,9 +106,6 @@ Note: Google Test filter = *fusings_gpu/conv_fp32_reorder_fsv16_to_bfyx.basic/0*
 ```
 
 
-
-
-
 # How to create new test case
 
 ## TEST and TEST_P (GoogleTest macros)
@@ -132,7 +114,6 @@ GPU unit tests are using 2 types of test macros(**TEST** and **TEST_P**)  in  [G
 
 - ### **TEST**
   - **TEST** is the simple test case macro.
-
   - To make test-case using **TEST**,  define an individual test named *`TestName`* in the test suite *`TestSuiteName`*
 
     ```
@@ -140,14 +121,10 @@ GPU unit tests are using 2 types of test macros(**TEST** and **TEST_P**)  in  [G
       ... test body ...
     }
     ```
-
   - The test body can be any code under test. To determine the outcomes within the test body, use assertion such as *`EXPECT_EQ`* and *`ASSERT_NE`*.
-
-  
-
+ 
 - ### **TEST_P**
   - **TEST_P** is used to set test case using test parameter sets
-
   - To make test-case using **TEST_P**, define an individual value-parameterized test named *`TestName`* that uses the test fixture class *`TestFixtureName`* which is the test suite name
 
     ```
@@ -155,25 +132,17 @@ GPU unit tests are using 2 types of test macros(**TEST** and **TEST_P**)  in  [G
       ... statements ...
     }
     ```
-
   - Then, instantiates the value-parameterized test suite *`TestSuiteName`* which is defined defined with **TEST_P**
-
     ```c++
     INSTANTIATE_TEST_SUITE_P(InstantiationName,TestSuiteName,param_generator)
     ```
-
-<!-- `[Mingyu] Could you share BKM to prepare the test vector?` Please check my updates -->
-
 
 
 ## module_test and test_cases
 
 - module_test and test_cases are testing GPU plugin using both **TEST_P** and **TEST**.
-
 - Please refer to [the fusion test](https://github.com/ahnyoung-paul/openvino/wiki/GPU-plugin-unit-test#fusions-1) for the test case based on **TEST_P**
-
 - **TEST** checks the test result by comparing the execution results with expected values after running network created from the target topology to check.
-
   - It is important to generate test input and expected output result in **TEST**
   - You can create input data and expected output data using the 3 following ways:
     - Generate simple input data and calculate the expected output data from input data manually like [basic_deformable_convolution_def_group1_2](https://github.com/openvinotoolkit/openvino/blob/master/src/plugins/intel_gpu/tests/test_cases/convolution_gpu_test.cpp#L254)
@@ -187,13 +156,11 @@ GPU unit tests are using 2 types of test macros(**TEST** and **TEST_P**)  in  [G
   ```
 
 
-
 ## fusions
 
 - It is implemented based on **TEST_P** because there are many cases where multiple layouts are tested in the same topology
 - If the fusing test class is already existed, you can use it. otherwise, you should make new fusing test class which is inherited [BaseFusingTest](https://github.com/openvinotoolkit/openvino/blob/aded1a2c703fab75a93aaffbf5d7b0585a9d3ac4/src/plugins/intel_gpu/tests/fusions/fusion_test_common.hpp#L19)
   - The new fusing test class should create `execute()` method which creates fused / non fused networks and calls *`compare`* method after setting input
-
 - Create test case using **TEST_P**
   - You can make the desired networks using create_topologies. 
   ![image-20220326010242344](https://user-images.githubusercontent.com/30511605/160246105-36b01baf-1811-40ee-a497-778f23961649.png)
@@ -231,12 +198,9 @@ GPU unit tests are using 2 types of test macros(**TEST** and **TEST_P**)  in  [G
     ```
 
   - If you want to change some node's layout format to specific format, you can change it using *`build_option::force_implementations`*.
-    
     - In the sample codes, *`conv_prim`* is set to *`format::b_fs_yx_fsv16`* by *`build_option::force_implementations`*
 - *`tolerance`* is used as to threshold to check whether or not output result are same between fused network and non fused network in *`compare`* function.
-  
 - After the test case is implemented, use `INSTANTIATE_TEST_SUITE_P` to set the test suite for each parameter case as follows. 
-
   - Check all variables in *`convolution_test_params`* to make `CASE_CONV_FP32_2`. 
     - In *`convolution_test_params`*, all tensor, format, and data_types are used in common in all convolution fusing tests. So you can define `CASE_CONV_FP32_2` with all variables except *`expected_fused_primitives`* and *`expected_not_fused_primitives`*
 
