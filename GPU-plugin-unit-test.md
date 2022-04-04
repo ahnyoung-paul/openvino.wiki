@@ -15,7 +15,6 @@ GPU plugin has two type tests: first is functional test s and second is unit tes
 - The unit test is testing cldnn primitive and core type modules on GPU plugin level. Unlike functional test, it is possible to test by explicitly specifying the format of the input such as `bfyx` or `b_fs_yx_fsv16`
 
 
-
 # Structure of unit test
 
 Intel GPU unit test (aka clDNN unit test) is a set of unit tests each of which is for testing all primitives, fusions and fundamental core types of GPU plugin. 
